@@ -3,12 +3,12 @@
 -- BANGHAYLUMINA: LESSON PLAN REVIEW
 -- ACTIVITY #3: FROM README TO TABLES
 -- Developer: Kyle John Maagad (BSIT-3B)
+-- Users: Principal, Teacher
 --
 -- IMPORTANT:
 -- Do not add CREATE DATABASE or USE statements.
 -- The server selects the database automatically.
--- This script resets and recreates the project tables
--- whenever it is imported.
+-- This script resets and recreates the project tables.
 -- ============================================================
 
 
@@ -90,38 +90,42 @@ CREATE TABLE review_notes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- PART 5: INSERT SAMPLE DATA
-
--- Demo password for all accounts: password
--- Passwords are stored as bcrypt hashes.
+-- PART 5: INSERT SAMPLE TEACHERS AND PRINCIPAL
+--
+-- Demo passwords:
+-- Principal: Lando@123
+-- Teacher 1: Junrey@123
+-- Teacher 2: Marites@123
+--
+-- Passwords use bcrypt hashing.
 
 INSERT INTO teachers
     (id, name, email, password, role)
 VALUES
 (
     1,
-    'Principal Admin',
-    'principal@banghaylumina.test',
-    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    'Rodrigo Dela Cruz',
+    'rodrigo@banghaylumina.test',
+    '$2y$12$vMynaVI1cv7GujVi0/xh4ue9gnzAbnduu9tux3UxxOP3Op/xY.bby',
     'principal'
 ),
 (
     2,
-    'Sample Teacher One',
-    'teacher1@banghaylumina.test',
-    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    'Junrey Mendez',
+    'junrey@banghaylumina.test',
+    '$2y$12$SYW4NgK99rAo7vG7vn3k4uZmRrY4.PLZXBPK5hN2upoAtt/dOHAGa',
     'teacher'
 ),
 (
     3,
-    'Sample Teacher Two',
-    'teacher2@banghaylumina.test',
-    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    'Marites Abad',
+    'marites@banghaylumina.test',
+    '$2y$12$J6ku17l.MCrvGES.lgqNXOMTnwcTQrb7mcUYybPxIBhXf/ovfqucO',
     'teacher'
 );
 
 
--- SAMPLE LESSON PLANS
+-- PART 6: INSERT SAMPLE LESSON PLANS
 
 INSERT INTO lesson_plans
     (id, teacher_id, week, subject, file_path, status, due_at, submitted_at)
@@ -148,7 +152,7 @@ VALUES
 );
 
 
--- SAMPLE REVIEW NOTES
+-- PART 7: INSERT SAMPLE REVIEW NOTES
 
 INSERT INTO review_notes
     (id, lesson_plan_id, principal_id, note)
