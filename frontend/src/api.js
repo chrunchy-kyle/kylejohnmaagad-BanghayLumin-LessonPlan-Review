@@ -1,23 +1,63 @@
-// One place for all calls to your PHP API.
-// ALWAYS use relative paths that start with /api/ so the same code works:
-//   - locally   (Vite forwards /api to XAMPP, see vite.config.js)
-//   - staging   (https://<you>-dev.aws-deployhost.online/api/...)
-//   - production(https://<you>.aws-deployhost.online/api/...)
-// Never hard-code http://localhost/... in your React code.
+const API_BASE = '/api';
 
 async function request(path, options = {}) {
-  const res = await fetch(`/api/${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+  const isFormData = options.body instanceof FormData;
+
+  const response = await fetch(`${API_BASE}/${path}`, {
+    credentials: 'include',
     ...options,
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
-  return data
+    headers: {
+      ...(isFormData
+        ? {}
+        : { 'Content-Type': 'application/json' }),
+      ...(options.headers || {}),
+    },
+  });
+
+  const raw = await response.text();
+
+  let data = {};
+
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    throw new Error(
+      `Unexpected server response (${response.status}). Check your PHP API.`
+    );
+  }
+
+  if (!response.ok || data.success === false) {
+    throw new Error(
+      data.message || `Request failed (${response.status}).`
+    );
+  }
+
+  return data;
 }
 
 export const api = {
   get: (path) => request(path),
-  post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
-  del: (path) => request(path, { method: 'DELETE' }),
-}
+
+  post: (path, body) =>
+    request(path, {
+      method: 'POST',
+      body:
+        body instanceof FormData
+          ? body
+          : JSON.stringify(body),
+    }),
+
+  put: (path, body) =>
+    request(path, {
+      method: 'PUT',
+      body:
+        body instanceof FormData
+          ? body
+          : JSON.stringify(body),
+    }),
+
+  del: (path) =>
+    request(path, {
+      method: 'DELETE',
+    }),
+};
