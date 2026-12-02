@@ -21,7 +21,7 @@ const emptyTeacher = {
   password: '',
 };
 
-const FILE_BASE_URL = 'http://localhost/it304-3b-maagad-kyle-john';
+
 
 function getFileUrl(filePath) {
   if (!filePath) return '';
@@ -30,7 +30,13 @@ function getFileUrl(filePath) {
     .replace(/\\/g, '/')
     .replace(/^\/+/, '');
 
-  return `${FILE_BASE_URL}/${cleanPath}`;
+  const isLocal = window.location.hostname === 'localhost';
+
+  const baseUrl = isLocal
+    ? 'http://localhost/it304-3b-maagad-kyle-john/'
+    : `${window.location.origin}/`;
+
+  return `${baseUrl}${cleanPath}`;
 }
 
 function getRows(data, keys = []) {
