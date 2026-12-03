@@ -1,13 +1,16 @@
 
 <?php
-require_once __DIR__ . '/_db.php';
+require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/_auth.php';
 
 /**
  * Save an uploaded image and return its relative path.
  */
 function saveProfileImage(string $field, string $folder): string {
-    if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+    if (
+        !isset($_FILES[$field]) ||
+        $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE
+    ) {
         respond(422, [
             'success' => false,
             'message' => 'Please select an image.'
@@ -23,7 +26,6 @@ function saveProfileImage(string $field, string $folder): string {
         ]);
     }
 
-    // Maximum image size: 5 MB
     if ($file['size'] > 5 * 1024 * 1024) {
         respond(422, [
             'success' => false,
@@ -51,7 +53,10 @@ function saveProfileImage(string $field, string $folder): string {
     $uploadDirectory = $projectRoot . '/uploads/' . $folder;
 
     if (!is_dir($uploadDirectory)) {
-        if (!mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
+        if (
+            !mkdir($uploadDirectory, 0755, true) &&
+            !is_dir($uploadDirectory)
+        ) {
             respond(500, [
                 'success' => false,
                 'message' => 'Could not create the image folder.'
@@ -82,8 +87,8 @@ if (method() === 'GET') {
          WHERE id = ?
          LIMIT 1'
     );
-    $stmt->execute([(int) $user['id']]);
 
+    $stmt->execute([(int) $user['id']]);
     $profile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$profile) {
@@ -93,7 +98,6 @@ if (method() === 'GET') {
         ]);
     }
 
-    // Refresh the session with the latest profile details
     $_SESSION['user'] = $profile;
 
     $setting = db()->prepare(
@@ -102,8 +106,8 @@ if (method() === 'GET') {
          WHERE setting_key = ?
          LIMIT 1'
     );
-    $setting->execute(['system_avatar']);
 
+    $setting->execute(['system_avatar']);
     $systemAvatar = $setting->fetchColumn();
 
     respond(200, [
@@ -119,7 +123,7 @@ if (method() === 'POST') {
     $data = input();
     $action = $data['action'] ?? '';
 
-    // Update the logged-in user's own profile
+    // Update logged-in user's profile
     if ($action === 'update_profile') {
         $name = trim((string) ($data['name'] ?? ''));
 
@@ -138,8 +142,12 @@ if (method() === 'POST') {
         }
 
         $stmt = db()->prepare(
-            'SELECT profile_image FROM teachers WHERE id = ? LIMIT 1'
+            'SELECT profile_image
+             FROM teachers
+             WHERE id = ?
+             LIMIT 1'
         );
+
         $stmt->execute([(int) $user['id']]);
         $oldImage = $stmt->fetchColumn();
 
@@ -149,7 +157,10 @@ if (method() === 'POST') {
             isset($_FILES['profile_image']) &&
             $_FILES['profile_image']['error'] !== UPLOAD_ERR_NO_FILE
         ) {
-            $imagePath = saveProfileImage('profile_image', 'profiles');
+            $imagePath = saveProfileImage(
+                'profile_image',
+                'profiles'
+            );
         }
 
         $update = db()->prepare(
@@ -170,9 +181,16 @@ if (method() === 'POST') {
              WHERE id = ?
              LIMIT 1'
         );
-        $refresh->execute([(int) $user['id']]);
 
+        $refresh->execute([(int) $user['id']]);
         $updatedUser = $refresh->fetch(PDO::FETCH_ASSOC);
+
+        if (!$updatedUser) {
+            respond(500, [
+                'success' => false,
+                'message' => 'Could not reload updated profile.'
+            ]);
+        }
 
         $_SESSION['user'] = $updatedUser;
 
@@ -183,16 +201,20 @@ if (method() === 'POST') {
         ]);
     }
 
-    // Only the Principal can change the system avatar
+    // Only Principal can change the system avatar
     if ($action === 'update_system_avatar') {
         requireRole('principal');
 
-        $imagePath = saveProfileImage('system_avatar', 'branding');
+        $imagePath = saveProfileImage(
+            'system_avatar',
+            'branding'
+        );
 
         $stmt = db()->prepare(
             'INSERT INTO app_settings (setting_key, setting_value)
              VALUES (?, ?)
-             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+             ON DUPLICATE KEY UPDATE
+             setting_value = VALUES(setting_value)'
         );
 
         $stmt->execute([
