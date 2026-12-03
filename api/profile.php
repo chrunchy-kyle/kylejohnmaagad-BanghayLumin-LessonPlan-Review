@@ -1,8 +1,7 @@
 
 <?php
-require_once __DIR__ . '/_db.php';
+require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/_auth.php';
-
 /**
  * Save an uploaded image and return its relative path.
  */
