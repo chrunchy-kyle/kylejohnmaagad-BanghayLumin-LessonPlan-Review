@@ -30,11 +30,12 @@ function getFileUrl(filePath) {
     .replace(/\\/g, '/')
     .replace(/^\/+/, '');
 
-  const isLocal = window.location.hostname === 'localhost';
+  const hostname = window.location.hostname;
 
-  const baseUrl = isLocal
-    ? 'http://localhost/it304-3b-maagad-kyle-john/'
-    : `${window.location.origin}/`;
+  const baseUrl =
+    hostname === 'localhost'
+      ? 'http://localhost/it304-3b-maagad-kyle-john/'
+      : `http://${hostname}/it304-3b-maagad-kyle-john/`;
 
   return `${baseUrl}${cleanPath}`;
 }
