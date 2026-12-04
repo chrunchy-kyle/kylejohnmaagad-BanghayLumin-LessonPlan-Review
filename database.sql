@@ -5,13 +5,6 @@
 -- Users: Principal, Teacher
 -- ============================================================
 
--- PART 1: RESET TABLES
--- WARNING: This deletes existing records in these tables.
-
-DROP TABLE IF EXISTS review_notes;
-DROP TABLE IF EXISTS lesson_plans;
-DROP TABLE IF EXISTS app_settings;
-DROP TABLE IF EXISTS teachers;
 
 -- PART 2: TEACHERS TABLE
 
@@ -125,6 +118,17 @@ INSERT INTO lesson_plans (
     status,
     due_at
 )
+SELECT
+    id,
+    'December 7–11, 2026',
+    'Information and Communication Technology',
+    'uploads/sample-lesson-plan.pdf',
+    'submitted',
+    '2026-12-07 23:59:00'
+FROM teachers
+WHERE email = 'junrey@banghaylumina.test'
+AND role = 'teacher'
+LIMIT 1;
 
 
 -- PART 7: START WITH EMPTY LESSON PLANS,
