@@ -21,6 +21,27 @@ const emptyTeacher = {
   password: '',
 };
 
+function getRows(response, possibleKeys = []) {
+  if (Array.isArray(response)) {
+    return response;
+  }
+
+  if (!response || typeof response !== 'object') {
+    return [];
+  }
+
+  for (const key of possibleKeys) {
+    if (Array.isArray(response[key])) {
+      return response[key];
+    }
+  }
+
+  if (response.data && Array.isArray(response.data)) {
+    return response.data;
+  }
+
+  return [];
+}
 
 
 
