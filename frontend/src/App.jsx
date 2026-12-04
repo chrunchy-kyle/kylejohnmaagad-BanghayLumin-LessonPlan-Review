@@ -780,9 +780,54 @@ export default function App() {
             </button>
           </form>
 
-          <p className="small muted">
-            Use the sample account credentials provided by your project team.
-          </p>
+         
+<div className="demo-accounts">
+  <div className="demo-header">
+    <h3>Demo Accounts</h3>
+    <p>Select a role to automatically fill in the login credentials.</p>
+  </div>
+
+  {[
+    {
+      role: 'Principal',
+      description: 'Administrator access',
+      email: 'rodrigo@banghaylumina.test',
+      password: 'Lando@123',
+    },
+    {
+      role: 'Teacher',
+      description: 'Teacher account',
+      email: 'junrey@banghaylumina.test',
+      password: 'Junrey@123',
+    },
+    {
+      role: 'Teacher',
+      description: 'Teacher account',
+      email: 'marites@banghaylumina.test',
+      password: 'Marites@123',
+    },
+  ].map((account) => (
+    <div className="demo-account" key={account.email}>
+      <div className="demo-account-info">
+        <strong>{account.role}</strong>
+        <span>{account.description}</span>
+      </div>
+
+      <button
+        type="button"
+        className="demo-fill-button"
+        onClick={() =>
+          setLogin({
+            email: account.email,
+            password: account.password,
+          })
+        }
+      >
+        Fill In
+      </button>
+    </div>
+  ))}
+</div>
 
           {error && <p className="alert error">{error}</p>}
         </section>
