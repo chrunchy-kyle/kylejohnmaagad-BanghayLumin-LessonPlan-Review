@@ -23,34 +23,28 @@ const emptyTeacher = {
 
 
 
+
 function getFileUrl(filePath) {
   if (!filePath) return '';
 
   const cleanPath = String(filePath)
     .replace(/\\/g, '/')
-    .replace(/^\/+/, '');
+    .trim();
 
-  const hostname = window.location.hostname;
-
-  const baseUrl =
-    hostname === 'localhost'
-      ? 'http://localhost/it304-3b-maagad-kyle-john/'
-      : `http://${hostname}/it304-3b-maagad-kyle-john/`;
-
-  return `${baseUrl}${cleanPath}`;
-}
-
-function getRows(data, keys = []) {
-  if (Array.isArray(data)) return data;
-
-  for (const key of keys) {
-    if (Array.isArray(data?.[key])) {
-      return data[key];
-    }
+  // Keep complete URLs unchanged.
+  if (/^https?:\/\//i.test(cleanPath)) {
+    return cleanPath;
   }
 
-  return [];
+  // Use the current website's domain and protocol.
+  const relativePath = cleanPath.replace(/^\/+/, '');
+
+  return new URL(
+    relativePath,
+    window.location.origin + '/'
+  ).href;
 }
+
 
 // Convert a date into ISO week format: YYYY-Www
 function toISOWeek(dateValue) {
