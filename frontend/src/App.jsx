@@ -737,26 +737,33 @@ export default function App() {
     return (
       <main className="login-shell">
         <section className="login-card">
-          {systemAvatar ? (
-            <img
-              className="login-brand-image"
-              src={getFileUrl(systemAvatar)}
-              alt="BanghayLumina"
-            />
-          ) : (
-            <div className="brand-mark">BL</div>
-          )}
 
-          <p className="eyebrow">
-            LESSON PLAN REVIEW SYSTEM
-          </p>
+          {/* CENTERED BRANDING */}
+          <div className="login-brand">
+            {systemAvatar ? (
+              <img
+                className="login-brand-image"
+                src={getFileUrl(systemAvatar)}
+                alt="BanghayLumina"
+              />
+            ) : (
+              <div className="brand-mark login-default-logo">
+                BL
+              </div>
+            )}
 
-          <h1>BanghayLumina</h1>
+            <p className="eyebrow">
+              LESSON PLAN REVIEW SYSTEM
+            </p>
 
-          <p className="muted">
-            Sign in to manage weekly lesson plans and reviews.
-          </p>
+            <h1>BanghayLumina</h1>
 
+            <p className="muted">
+              Sign in to manage weekly lesson plans and reviews.
+            </p>
+          </div>
+
+          {/* LOGIN FORM */}
           <form onSubmit={handleLogin} className="stack-form">
             <label>
               Email
@@ -795,60 +802,65 @@ export default function App() {
             </button>
           </form>
 
-         
-<div className="demo-accounts">
-  <div className="demo-header">
-    <h3>Demo Accounts</h3>
-    <p>Select a role to automatically fill in the login credentials.</p>
-  </div>
+          {/* DEMO ACCOUNTS */}
+          <div className="demo-accounts">
+            <div className="demo-header">
+              <h3>Demo Accounts</h3>
+              <p>
+                Select a role to automatically fill in the login credentials.
+              </p>
+            </div>
 
-  {[
-    {
-      role: 'Principal',
-      description: 'Administrator access',
-      email: 'rodrigo@banghaylumina.test',
-      password: 'Lando@123',
-    },
-    {
-      role: 'Teacher',
-      description: 'Teacher account',
-      email: 'junrey@banghaylumina.test',
-      password: 'Junrey@123',
-    },
-    {
-      role: 'Teacher',
-      description: 'Teacher account',
-      email: 'marites@banghaylumina.test',
-      password: 'Marites@123',
-    },
-  ].map((account) => (
-    <div className="demo-account" key={account.email}>
-      <div className="demo-account-info">
-        <strong>{account.role}</strong>
-        <span>{account.description}</span>
-      </div>
+            {[
+              {
+                role: 'Principal',
+                description: 'Administrator access',
+                email: 'rodrigo@banghaylumina.test',
+                password: 'Lando@123',
+              },
+              {
+                role: 'Teacher',
+                description: 'Teacher account',
+                email: 'junrey@banghaylumina.test',
+                password: 'Junrey@123',
+              },
+              {
+                role: 'Teacher',
+                description: 'Teacher account',
+                email: 'marites@banghaylumina.test',
+                password: 'Marites@123',
+              },
+            ].map((account) => (
+              <div className="demo-account" key={account.email}>
+                <div className="demo-account-info">
+                  <strong>{account.role}</strong>
+                  <span>{account.description}</span>
+                </div>
 
-      <button
-        type="button"
-        className="demo-fill-button"
-        onClick={() =>
-          setLogin({
-            email: account.email,
-            password: account.password,
-          })
-        }
-      >
-        Fill In
-      </button>
-    </div>
-  ))}
-</div>
+                <button
+                  type="button"
+                  className="demo-fill-button"
+                  onClick={() =>
+                    setLogin({
+                      email: account.email,
+                      password: account.password,
+                    })
+                  }
+                >
+                  Fill In
+                </button>
+              </div>
+            ))}
+          </div>
 
+          {/* ERROR MESSAGE */}
           {error && <p className="alert error">{error}</p>}
+
         </section>
       </main>
     );
   }
+
 
   // MAIN APPLICATION
   return (
