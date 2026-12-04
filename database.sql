@@ -1,25 +1,19 @@
 
 -- ============================================================
 -- BANGHAYLUMINA: LESSON PLAN REVIEW
--- ACTIVITY #3: FROM README TO TABLES
 -- Developer: Kyle John Maagad (BSIT-3B)
 -- Users: Principal, Teacher
---
--- IMPORTANT:
--- Do not add CREATE DATABASE or USE statements.
--- The server selects the database automatically.
--- This script resets and recreates the project tables.
 -- ============================================================
 
-
--- PART 1: DROP EXISTING TABLES
+-- PART 1: RESET TABLES
+-- WARNING: This deletes existing records in these tables.
 
 DROP TABLE IF EXISTS review_notes;
 DROP TABLE IF EXISTS lesson_plans;
+DROP TABLE IF EXISTS app_settings;
 DROP TABLE IF EXISTS teachers;
 
-
--- PART 2: CREATE TEACHERS TABLE
+-- PART 2: TEACHERS TABLE
 
 CREATE TABLE teachers (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -27,11 +21,11 @@ CREATE TABLE teachers (
     email VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role ENUM('principal', 'teacher') NOT NULL,
+    profile_image VARCHAR(255) DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-
--- PART 3: CREATE LESSON PLANS TABLE
+-- PART 3: LESSON PLANS TABLE
 
 CREATE TABLE lesson_plans (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -39,14 +33,10 @@ CREATE TABLE lesson_plans (
     week VARCHAR(50) NOT NULL,
     subject VARCHAR(100) NOT NULL,
     file_path VARCHAR(255) NOT NULL,
-
     status ENUM('submitted', 'approved', 'returned')
         NOT NULL DEFAULT 'submitted',
-
     due_at DATETIME NOT NULL,
-
-    submitted_at TIMESTAMP NOT NULL
-        DEFAULT CURRENT_TIMESTAMP,
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     INDEX idx_lesson_plans_teacher (teacher_id),
     INDEX idx_lesson_plans_week (week),
@@ -57,20 +47,16 @@ CREATE TABLE lesson_plans (
         REFERENCES teachers(id)
         ON UPDATE CASCADE
         ON DELETE CASCADE
-
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-
--- PART 4: CREATE REVIEW NOTES TABLE
+-- PART 4: REVIEW NOTES TABLE
 
 CREATE TABLE review_notes (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     lesson_plan_id INT UNSIGNED NOT NULL,
     principal_id INT UNSIGNED NOT NULL,
     note TEXT NOT NULL,
-
-    created_at TIMESTAMP NOT NULL
-        DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     INDEX idx_review_notes_lesson_plan (lesson_plan_id),
     INDEX idx_review_notes_principal (principal_id),
@@ -86,85 +72,65 @@ CREATE TABLE review_notes (
         REFERENCES teachers(id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
-
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- PART 5: SYSTEM SETTINGS TABLE
 
--- PART 5: INSERT SAMPLE TEACHERS AND PRINCIPAL
---
--- Demo passwords:
--- Principal: Lando@123
--- Teacher 1: Junrey@123
--- Teacher 2: Marites@123
---
--- Passwords use bcrypt hashing.
+CREATE TABLE app_settings (
+    setting_key VARCHAR(100) PRIMARY KEY,
+    setting_value VARCHAR(255) DEFAULT NULL,
+    updated_at TIMESTAMP NOT NULL
+        DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- PART 6: TEACHER AND PRINCIPAL ACCOUNTS
+-- Existing bcrypt password hashes are preserved.
+-- Profile images start empty.
 
 INSERT INTO teachers
-    (id, name, email, password, role)
+    (id, name, email, password, role, profile_image)
 VALUES
 (
     1,
     'Rodrigo Dela Cruz',
     'rodrigo@banghaylumina.test',
     '$2y$12$vMynaVI1cv7GujVi0/xh4ue9gnzAbnduu9tux3UxxOP3Op/xY.bby',
-    'principal'
+    'principal',
+    NULL
 ),
 (
     2,
     'Junrey Mendez',
     'junrey@banghaylumina.test',
-    '$2y$12$SYW4NgK99rAo7vG7vn3k4uZmRrY4.PLZXBPK5hN2upoAtt/dOHAGa',
-    'teacher'
+    '$2y$10$PdfXUiAYA8P9yqxwmkNYwO//tfxmKd14CwNMK8EZSu37eJd12IIwy',
+    'teacher',
+    NULL
 ),
 (
     3,
     'Marites Abad',
     'marites@banghaylumina.test',
     '$2y$12$J6ku17l.MCrvGES.lgqNXOMTnwcTQrb7mcUYybPxIBhXf/ovfqucO',
-    'teacher'
+    'teacher',
+    NULL
 );
 
 
--- PART 6: INSERT SAMPLE LESSON PLANS
-
-INSERT INTO lesson_plans
-    (id, teacher_id, week, subject, file_path, status, due_at, submitted_at)
-VALUES
-(
-    1,
-    2,
-    '2026-W48',
-    'Information Technology',
-    'uploads/sample-it-week-48.pdf',
-    'submitted',
-    '2026-11-27 17:00:00',
-    '2026-11-26 09:00:00'
-),
-(
-    2,
-    3,
-    '2026-W48',
-    'Computer Systems Servicing',
-    'uploads/sample-css-week-48.pdf',
-    'returned',
-    '2026-11-27 17:00:00',
-    '2026-11-28 10:30:00'
-);
+INSERT INTO lesson_plans (
+    teacher_id,
+    week,
+    subject,
+    file_path,
+    status,
+    due_at
+)
 
 
--- PART 7: INSERT SAMPLE REVIEW NOTES
-
-INSERT INTO review_notes
-    (id, lesson_plan_id, principal_id, note)
-VALUES
-(
-    1,
-    2,
-    1,
-    'Please review the learning objectives and resubmit the revised lesson plan.'
-);
-
+-- PART 7: START WITH EMPTY LESSON PLANS,
+-- REVIEW NOTES, AND SYSTEM AVATAR.
+-- New records and uploads can be created through the application.
 
 -- ============================================================
--- END OF BANGHAYLUMINA DATABASE.SQL
+-- END OF DATABASE.SQL
 -- ============================================================
