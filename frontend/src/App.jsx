@@ -44,7 +44,6 @@ function getRows(response, possibleKeys = []) {
 }
 
 
-
 function getFileUrl(filePath) {
   if (!filePath) return '';
 
@@ -52,21 +51,14 @@ function getFileUrl(filePath) {
     .replace(/\\/g, '/')
     .trim();
 
-  // Keep complete URLs unchanged.
   if (/^https?:\/\//i.test(cleanPath)) {
     return cleanPath;
   }
 
-  // Use the current website's domain and protocol.
-  const relativePath = cleanPath.replace(/^\/+/, '');
+  const filename = cleanPath.split('/').pop();
 
-  return new URL(
-    relativePath,
-    window.location.origin + '/'
-  ).href;
+  return `http://${window.location.hostname}/it304-3b-maagad-kyle-john/uploads/${encodeURIComponent(filename)}`;
 }
-
-
 // Convert a date into ISO week format: YYYY-Www
 function toISOWeek(dateValue) {
   if (!dateValue) return '';
