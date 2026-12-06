@@ -43,6 +43,8 @@ function getRows(response, possibleKeys = []) {
   return [];
 }
 
+
+
 function getFileUrl(filePath) {
   if (!filePath) return '';
 
@@ -50,14 +52,39 @@ function getFileUrl(filePath) {
     .replace(/\\/g, '/')
     .trim();
 
+  // Keep full URLs unchanged.
   if (/^https?:\/\//i.test(cleanPath)) {
     return cleanPath;
   }
 
-  const filename = cleanPath.split('/').pop();
+  const relativePath = cleanPath
+    .replace(/^\/+/, '')
+    .replace(/^it304-3b-maagad-kyle-john\//, '');
 
-  return `http://${window.location.hostname}/it304-3b-maagad-kyle-john/uploads/${encodeURIComponent(filename)}`;
+  const hostname = window.location.hostname;
+  const port = window.location.port;
+
+  const isLocal =
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1';
+
+  const isVite = port === '5173';
+
+  // Localhost and Ethernet using Vite.
+  if (isLocal || isVite) {
+    const baseUrl =
+      `${window.location.protocol}//${hostname}/it304-3b-maagad-kyle-john/`;
+
+    return new URL(relativePath, baseUrl).href;
+  }
+
+  // Staging.
+  return new URL(
+    relativePath,
+    window.location.origin + '/'
+  ).href;
 }
+
 
 // Convert a date into ISO week format: YYYY-Www
 function toISOWeek(dateValue) {
