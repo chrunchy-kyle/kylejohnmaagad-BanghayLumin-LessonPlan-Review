@@ -43,7 +43,6 @@ function getRows(response, possibleKeys = []) {
   return [];
 }
 
-
 function getFileUrl(filePath) {
   if (!filePath) return '';
 
@@ -59,6 +58,7 @@ function getFileUrl(filePath) {
 
   return `http://${window.location.hostname}/it304-3b-maagad-kyle-john/uploads/${encodeURIComponent(filename)}`;
 }
+
 // Convert a date into ISO week format: YYYY-Www
 function toISOWeek(dateValue) {
   if (!dateValue) return '';
@@ -586,18 +586,26 @@ export default function App() {
     }
   }
 
-  // DELETE LESSON PLAN
+  // DELETE LESSON PLAN - PRINCIPAL AND TEACHER
   async function deletePlan(id) {
-    if (isPrincipal) return;
+    if (!window.confirm(
+      'Are you sure you want to permanently delete this lesson plan and its uploaded file?'
+    )) {
+      return;
+    }
 
-    if (!window.confirm('Delete this lesson plan?')) return;
+    setBusy(true);
 
     try {
       await api.del(`lesson_plans.php?id=${id}`);
-      flash('Lesson plan deleted.');
+
+      flash('Lesson plan deleted successfully.');
+
       await loadData();
     } catch (err) {
       flash(err.message, true);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -852,7 +860,6 @@ export default function App() {
       </main>
     );
   }
-
 
   // MAIN APPLICATION
   return (
@@ -1685,6 +1692,14 @@ function PlanTable({
                         onClick={() => onStatus(plan.id, 'returned')}
                       >
                         Return
+                      </button>
+
+                      <button
+                        type="button"
+                        className="text-button danger-text"
+                        onClick={() => onDelete(plan.id)}
+                      >
+                        Delete
                       </button>
                     </>
                   ) : (
